@@ -103,6 +103,7 @@ they do not need duplicate components merely to fill out this pattern.
 | `src/features/contests/components/ContestBrowser.tsx`        | Renders and filters discovery, bookmark and reminder contest lists.               |
 | `src/features/contests/components/PersonalizedDiscovery.tsx` | Shows explained suggestions and the preference editor on home and contests.       |
 | `src/features/contests/hooks/useDiscoveryPreferences.ts`     | Reads account or guest choices and saves without crossing account boundaries.     |
+| `src/features/contests/lib/search.ts`                        | Matches normalised contest-name/platform search for results and the date strip.   |
 | `src/features/contests/lib/discovery.ts`                     | Validates discovery choices and ranks upcoming contests using IST availability.   |
 | `src/features/contests/server/get-contests.ts`               | Fetches upcoming contests from CLIST with the existing cache policy.              |
 | `src/features/contests/server/recent-contests.ts`            | Loads a cached recent contest feed for journal prefills without prior bookmarks.  |

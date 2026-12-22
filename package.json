@@ -30,8 +30,9 @@
     "db:restore": "tsx scripts/setup/restore.mts",
     "test:launch": "tsx tests/integration/launch.test.mts",
     "test:e2e": "playwright test",
-    "test:offline": "npm run test:backend && npm run test:admin && npm run test:photos && npm run test:week && npm run test:journal && npm run test:progress && npm run test:practice && npm run test:goals && npm run test:loading && npm run test:email && npm run test:launch && npm run test:discovery",
-    "test:discovery": "tsx tests/integration/discovery.test.mts"
+    "test:offline": "npm run test:backend && npm run test:admin && npm run test:photos && npm run test:week && npm run test:journal && npm run test:progress && npm run test:practice && npm run test:goals && npm run test:loading && npm run test:email && npm run test:launch && npm run test:discovery && npm run test:walkthrough",
+    "test:discovery": "tsx tests/integration/discovery.test.mts",
+    "test:walkthrough": "tsx tests/unit/walkthrough.test.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
@@ -42,7 +43,7 @@
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.16.0",
     "motion": "^12.42.0",
-    "next": "16.4.3",
+    "next": "16.4.5",
     "next-themes": "^0.4.6",
     "pg": "^8.23.1",
     "radix-ui": "^1.4.3",
@@ -65,7 +66,7 @@
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.5",
     "firebase-admin": "^14.5.0",
     "shadcn": "^4.7.0",
     "tailwindcss": "^4",
