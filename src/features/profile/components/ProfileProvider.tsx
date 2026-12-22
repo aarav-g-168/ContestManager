@@ -83,7 +83,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       };
       const response = await fetch("/api/profile", {
         headers,
-        signal: controller.signal,
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(20000),
+        ]),
         cache: "no-store",
       });
       const data = await response.json();
@@ -97,7 +100,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         try {
           const photo = await fetch("/api/profile/photo", {
             headers,
-            signal: controller.signal,
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(20000),
+            ]),
             cache: "no-store",
           });
           if (!photo.ok) throw new Error();

@@ -9,6 +9,11 @@ import {
 } from "@/features/contests/lib/discovery";
 
 const storageKey = "algolap-discovery-v1";
+const changedEvent = "discovery-preferences-changed";
+function readGuestPreferences() {
+  const saved = localStorage.getItem(storageKey);
+  return saved ? validateDiscovery(JSON.parse(saved)) : DEFAULT_DISCOVERY;
+}
 export function useDiscoveryPreferences() {
   const { user, loading: authLoading } = useAuth();
   const account = useAccountPreferences();
@@ -16,10 +21,7 @@ export function useDiscoveryPreferences() {
   useEffect(() => {
     function read() {
       try {
-        const saved = localStorage.getItem(storageKey);
-        setGuest(
-          saved ? validateDiscovery(JSON.parse(saved)) : DEFAULT_DISCOVERY,
-        );
+        setGuest(readGuestPreferences());
       } catch {
         setGuest(DEFAULT_DISCOVERY);
       }
@@ -29,7 +31,11 @@ export function useDiscoveryPreferences() {
       if (event.key === storageKey || event.key === null) read();
     };
     window.addEventListener("storage", update);
-    return () => window.removeEventListener("storage", update);
+    window.addEventListener(changedEvent, read);
+    return () => {
+      window.removeEventListener("storage", update);
+      window.removeEventListener(changedEvent, read);
+    };
   }, []);
   return {
     owner: user?.uid ?? "guest",
@@ -63,6 +69,7 @@ export function useDiscoveryPreferences() {
           );
         }
         setGuest(clean);
+        window.dispatchEvent(new Event(changedEvent));
       }
     },
   };

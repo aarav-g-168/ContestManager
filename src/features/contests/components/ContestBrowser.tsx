@@ -41,6 +41,7 @@ import ContestWeek from "@/features/contests/components/ContestWeek";
 import { getContestDay } from "@/features/contests/lib/calendar";
 import type { Contest } from "@/features/contests/types";
 import { useClock } from "@/hooks/useClock";
+import { matchesContestSearch } from "@/features/contests/lib/search";
 interface Props {
   preserveOrder?: boolean;
   recommendationReasons?: Record<number, string[]>;
@@ -96,19 +97,19 @@ export default function ContestClientComponent({
   );
   const contests = useMemo(() => {
     const results = initialContests.filter((contest) => {
+      if (
+        !personal &&
+        now !== null &&
+        parseAsUTC(contest.start).getTime() <= now
+      )
+        return false;
       if (bookmarksOnly && !bookmarks.bookmarkedContests.includes(contest.id))
         return false;
       if (remindersOnly && !(contest.id in reminder.reminders)) return false;
       if (date && getContestDay(contest.start) !== date) return false;
       if (platforms.length && !platforms.includes(getPlatformKey(contest.host)))
         return false;
-      if (
-        query &&
-        !`${contest.event} ${getPlatform(contest.host).name}`
-          .toLowerCase()
-          .includes(query.toLowerCase())
-      )
-        return false;
+      if (!matchesContestSearch(contest, query)) return false;
       if (range !== "all" && now !== null) {
         const start = parseAsUTC(contest.start).getTime();
         if (start < now || start > now + Number(range) * 86400000) return false;
@@ -139,6 +140,7 @@ export default function ContestClientComponent({
     sort,
     date,
     now,
+    personal,
   ]);
   function togglePlatform(host: string) {
     setPlatforms((current) =>
@@ -155,7 +157,12 @@ export default function ContestClientComponent({
     setDate("");
     setLimit(12);
   }
-  const filtered = !!(query || platforms.length || range !== "all" || date);
+  const filtered = !!(
+    query.trim() ||
+    platforms.length ||
+    range !== "all" ||
+    date
+  );
   if (
     personal &&
     (authLoading || (bookmarksOnly ? bookmarks.loading : reminder.loading))
@@ -415,12 +422,10 @@ export default function ContestClientComponent({
           <ContestWeek
             contests={initialContests.filter(
               (contest) =>
+                (now === null || parseAsUTC(contest.start).getTime() > now) &&
                 (!platforms.length ||
                   platforms.includes(getPlatformKey(contest.host))) &&
-                (!query ||
-                  `${contest.event} ${getPlatform(contest.host).name}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase())),
+                matchesContestSearch(contest, query),
             )}
             today={today}
             selectedDate={date}
